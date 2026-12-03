@@ -1,42 +1,37 @@
-from collections import deque
 class Solution:
-	def isCycle(self, adj: list) -> bool:
-		# Code here
-		V = len(adj) #no. of Vertex
-
+    def isCycle(self, adj: list) -> bool:
+        V = len(adj)
         visited = [0] * V
-        
-        
-        for i in range(0, V): # this is for connected components
-            
-            if visited[i] == 1:
-                continue
-	
-    	    queue = deque()
-    	    queue.append((i, -1)) # (node, parent) # taking 0 based
-    	    visited[i] = 1
-    	    
-    	    while len(queue) != 0:
-    	        node, parent = queue.popleft()
-    	        for adjNode in adj[node]:
-    	            if visited[adjNode] == 0:
-    	                visited[adjNode] = 1
-    	                queue.append((adjNode, node))
-    	            else:
-    	                if adjNode != parent:
-    	                    return True
-    	    
+
+        def dfs(node, parent):
+            visited[node] = 1
+
+            for neighbour in adj[node]:
+                if not visited[neighbour]:
+                    if dfs(neighbour, node):
+                        return True
+
+                elif neighbour != parent:
+                    return True
+
+            return False
+
+        # Connected components
+        for i in range(V):
+            if not visited[i]:
+                if dfs(i, -1):
+                    return True
+
         return False
+        
+#Optimal (DFS + Parent Tracking)
 
-#Optimal (BFS + Parent Tracking)
-
-#Check every unvisited component
-#Start BFS with (node, parent)
-#Unvisited neighbor? → mark visited and add to queue
+#Start DFS from every unvisited component
+#Mark current node as visited
+#Unvisited neighbor? → recursively explore it
 #Visited neighbor != parent? → cycle detected
-#Parent check avoids treating the reverse edge as a cycle
+#Parent check avoids detecting the reverse edge
 #No cycle found in any component → False
 
 #TC → O(V + E)
-#SC → O(V)
-	        
+#SC → O(V)  (visited + recursion stack)
